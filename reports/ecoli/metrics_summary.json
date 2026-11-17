@@ -1,0 +1,16 @@
+{
+    "roc_auc_mean": 0.9106383831335979,
+    "roc_auc_std": 0.002834806982328258,
+    "pr_auc_mean": 0.7716475684364758,
+    "pr_auc_std": 0.009768802083255411,
+    "balanced_accuracy_mean": 0.8262212772377119,
+    "balanced_accuracy_std": 0.004537642688816217,
+    "f1_score_mean": 0.6832441986106843,
+    "f1_score_std": 0.007033937143797563,
+    "confusion_matrix": {
+        "TN": 16410,
+        "FP": 3050,
+        "FN": 1040,
+        "TP": 4410
+    }
+}
