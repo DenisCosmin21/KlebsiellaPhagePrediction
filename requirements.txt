@@ -6,5 +6,6 @@ scipy==1.14.1
 shap==0.46.0
 biopython==1.84
 duckdb
-pyarrow>=14.0.0
+fastparquet
 openpyxl
+kaptive
