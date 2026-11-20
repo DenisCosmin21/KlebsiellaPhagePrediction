@@ -7,7 +7,7 @@ class AppConfig:
     BASE_DIR: Path = Path(__file__).resolve().parent.parent.parent
 
     # --- DATASET IZOLAT ---
-    CURRENT_DATASET: str = "basel_ecor"
+    CURRENT_DATASET: str = "PhageHostLearn"
 
     # --- DATE BRUTE (RAW) ---
     DATASET_DIR: Path = BASE_DIR / "data" / CURRENT_DATASET
@@ -20,20 +20,14 @@ class AppConfig:
     PHAGES_METADATA_FILE: Path = METADATA_DIR / "phages.csv"
     HOSTS_METADATA_FILE: Path = METADATA_DIR / "hosts.csv"
     INTERACTION_MATRIX_FILE: Path = METADATA_DIR / "interaction_matrix.csv"
+    PHAGE_MAPPING_FILE: Path = METADATA_DIR / "phage_mapping.csv"
+    HOST_MAPPING_FILE: Path = METADATA_DIR / "host_mapping.csv"
 
     PHAGE_COLUMN_NAME: str = "Genome Accession"
     HOST_COLUMN_NAME: str = "NCBI accession"
 
     # --- DATE PROCESATE ---
-    PROCESSED_DATA_DIR: Path = DATASET_DIR / "processed"
-    PROTEINS_DIR: Path = PROCESSED_DATA_DIR / "proteins"
-    PROTEINS_PHAGES_DIR: Path = PROTEINS_DIR / "phages"
-    PROTEINS_HOSTS_DIR: Path = PROTEINS_DIR / "hosts"
-
-    # MMseqs2 & Filtrare
-    MMSEQS_DIR: Path = PROCESSED_DATA_DIR / "clusters"
-    FILTERED_CLUSTERS_DIR: Path = PROCESSED_DATA_DIR / "filtered_clusters"
-    FEATURE_MATRIX_FILE: Path = PROCESSED_DATA_DIR / "binary_feature_matrix.parquet"
+    BASE_PROCESSING_PATH: Path = DATASET_DIR / "processed_data"
 
     # --- RAPORTE ȘI MODELE ---
     REPORTS_DIR: Path = BASE_DIR / "reports" / CURRENT_DATASET
@@ -51,8 +45,21 @@ class AppConfig:
     def set_dataset(cls, dataset_name: str) -> None:
         """
         Normalizează numele dataset-ului și recalculează dinamic toate căile dependente.
+        Păstrează casing-ul directorului existent din data/ (pentru compatibilitate Linux/Docker).
         """
-        cls.CURRENT_DATASET = dataset_name.strip().lower()
+        cleaned = dataset_name.strip()
+        data_root = cls.BASE_DIR / "data"
+        resolved = cleaned.lower()
+
+        if (data_root / cleaned).is_dir():
+            resolved = cleaned
+        elif data_root.is_dir():
+            for entry in data_root.iterdir():
+                if entry.is_dir() and entry.name.lower() == cleaned.lower():
+                    resolved = entry.name
+                    break
+
+        cls.CURRENT_DATASET = resolved
         cls._rebuild_paths()
 
     @classmethod
@@ -67,15 +74,10 @@ class AppConfig:
         cls.PHAGES_METADATA_FILE = cls.METADATA_DIR / "phages.csv"
         cls.HOSTS_METADATA_FILE = cls.METADATA_DIR / "hosts.csv"
         cls.INTERACTION_MATRIX_FILE = cls.METADATA_DIR / "interaction_matrix.csv"
+        cls.PHAGE_MAPPING_FILE = cls.METADATA_DIR / "phage_mapping.csv"
+        cls.HOST_MAPPING_FILE = cls.METADATA_DIR / "host_mapping.csv"
 
-        cls.PROCESSED_DATA_DIR = cls.DATASET_DIR / "processed"
-        cls.PROTEINS_DIR = cls.PROCESSED_DATA_DIR / "proteins"
-        cls.PROTEINS_PHAGES_DIR = cls.PROTEINS_DIR / "phages"
-        cls.PROTEINS_HOSTS_DIR = cls.PROTEINS_DIR / "hosts"
-
-        cls.MMSEQS_DIR = cls.PROCESSED_DATA_DIR / "clusters"
-        cls.FILTERED_CLUSTERS_DIR = cls.PROCESSED_DATA_DIR / "filtered_clusters"
-        cls.FEATURE_MATRIX_FILE = cls.PROCESSED_DATA_DIR / "binary_feature_matrix.parquet"
+        cls.BASE_PROCESSING_PATH = cls.DATASET_DIR / "processed_data"
 
         cls.REPORTS_DIR = cls.BASE_DIR / "reports" / cls.CURRENT_DATASET
 
@@ -83,8 +85,6 @@ class AppConfig:
     def init_directories(cls) -> None:
         for directory in [
             cls.PHAGES_DIR, cls.HOSTS_DIR, cls.METADATA_DIR,
-            cls.PROTEINS_PHAGES_DIR, cls.PROTEINS_HOSTS_DIR,
-            cls.MMSEQS_DIR, cls.FILTERED_CLUSTERS_DIR,
-            cls.REPORTS_DIR
+            cls.BASE_PROCESSING_PATH, cls.REPORTS_DIR
         ]:
             directory.mkdir(parents=True, exist_ok=True)
