@@ -6,13 +6,17 @@ from interfaces.processing_step import ProcessingStep
 
 
 class ProdigalTranslationStep(ProcessingStep):
-    def execute(self, context: BioProcessingContext) -> BioProcessingContext:
-        # Nu mai creăm căi aici! Ne bazăm pe contextul pe care l-am primit.
+    def _execute(self, context: BioProcessingContext) -> BioProcessingContext:
+        hosts_out_dir = self.step_path / "hosts"
+        phages_out_dir = self.step_path / "phages"
+        hosts_out_dir.mkdir(parents=True, exist_ok=True)
+        phages_out_dir.mkdir(parents=True, exist_ok=True)
+
         logging.info("Începem extragerea proteinelor pentru BACTERII (cu Prodigal)...")
-        self._process_bacteria(context.raw_hosts_dir, context.proteins_hosts_dir)
+        self._process_bacteria(context.raw_hosts_dir, hosts_out_dir)
 
         logging.info("Începem extragerea proteinelor pentru FAGI (cu Pharokka)...")
-        self._process_phages(context.raw_phages_dir, context.proteins_phages_dir)
+        self._process_phages(context.raw_phages_dir, phages_out_dir)
 
         return context
 

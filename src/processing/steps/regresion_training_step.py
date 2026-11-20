@@ -24,18 +24,14 @@ class RegressionTrainingStep(ProcessingStep):
         iterations: int = 800,
         learning_rate: float = 0.05,
         depth: int = 6,
-        input_filename: str = "selected_regression_feature_matrix.parquet",
     ):
         self.n_splits = n_splits
         self.iterations = iterations
         self.learning_rate = learning_rate
         self.depth = depth
-        self.input_filename = input_filename
 
-    def execute(self, context: BioProcessingContext) -> BioProcessingContext:
-        input_path = AppConfig.PROCESSED_DATA_DIR / self.input_filename
-        reports_dir = AppConfig.REPORTS_DIR
-        reports_dir.mkdir(parents=True, exist_ok=True)
+    def _execute(self, context: BioProcessingContext) -> BioProcessingContext:
+        input_path = context.base_processing_path / "selected_feature_matrix.parquet"
 
         if not input_path.exists():
             raise FileNotFoundError(f"Nu s-a găsit matricea selectată la: {input_path}")
@@ -136,13 +132,13 @@ class RegressionTrainingStep(ProcessingStep):
             "pearson_r_std": float(np.std(fold_metrics["pearson_r"])),
         }
 
-        metrics_file = reports_dir / "regression_metrics_summary.json"
+        metrics_file = self.step_path / "regression_metrics_summary.json"
         with open(metrics_file, "w", encoding="utf-8") as f:
             json.dump(summary, f, indent=4)
 
         df_oof = df[existing_meta].copy()
         df_oof["predicted_score"] = oof_predictions
-        df_oof.to_csv(reports_dir / "regression_oof_predictions.csv", index=False)
+        df_oof.to_csv(self.step_path / "regression_oof_predictions.csv", index=False)
 
         logger.info("Antrenare model final CatBoostRegressor pe întregul set...")
         final_model = CatBoostRegressor(
@@ -155,7 +151,7 @@ class RegressionTrainingStep(ProcessingStep):
         )
         final_model.fit(X, y, verbose=False)
 
-        model_save_path = reports_dir / "catboost_regression_model.cbm"
+        model_save_path = self.step_path / "catboost_regression_model.cbm"
         final_model.save_model(str(model_save_path))
         logger.info(f"Modelul de regresie a fost salvat la: {model_save_path}")
 

@@ -18,17 +18,13 @@ class RegressionFeatureSelectionStep(ProcessingStep):
         self,
         variance_threshold: float = 0.01,
         top_percentile: int = 10,
-        input_filename: str = "binary_feature_matrix.parquet",
-        output_filename: str = "selected_regression_feature_matrix.parquet",
     ):
         self.variance_threshold = variance_threshold
         self.top_percentile = top_percentile
-        self.input_filename = input_filename
-        self.output_filename = output_filename
 
-    def execute(self, context: BioProcessingContext) -> BioProcessingContext:
-        input_path = AppConfig.PROCESSED_DATA_DIR / self.input_filename
-        output_path = AppConfig.PROCESSED_DATA_DIR / self.output_filename
+    def _execute(self, context: BioProcessingContext) -> BioProcessingContext:
+        input_path = context.base_processing_path / "binary_feature_matrix.parquet"
+        output_path = self.step_path / "selected_feature_matrix.parquet"
 
         if not input_path.exists():
             raise FileNotFoundError(f"Matricea de intrare nu a fost găsită: {input_path}")

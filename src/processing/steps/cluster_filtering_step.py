@@ -11,14 +11,12 @@ class ClusterFilteringStep(ProcessingStep):
     def __init__(self, min_genomes: int = AppConfig.MIN_GENOME_OCCURRENCE):
         self.min_genomes = min_genomes
 
-    def execute(self, context: BioProcessingContext) -> BioProcessingContext:
-        context.filtered_clusters_dir.mkdir(parents=True, exist_ok=True)
+    def _execute(self, context: BioProcessingContext) -> BioProcessingContext:
+        hosts_in = context.base_processing_path / "hosts_clusters_cluster.tsv"
+        hosts_out = self.step_path / "hosts_filtered_clusters.tsv"
 
-        hosts_in = context.mmseqs_output_dir / "hosts_clusters_cluster.tsv"
-        hosts_out = context.filtered_clusters_dir / "hosts_filtered_clusters.tsv"
-
-        phages_in = context.mmseqs_output_dir / "phages_clusters_cluster.tsv"
-        phages_out = context.filtered_clusters_dir / "phages_filtered_clusters.tsv"
+        phages_in = context.base_processing_path / "phages_clusters_cluster.tsv"
+        phages_out = self.step_path / "phages_filtered_clusters.tsv"
 
         logger.info("=== Start Filtrare Clustere ===")
         self._filter_singletons(hosts_in, hosts_out, entity_name="Gazde (Bacterii)")

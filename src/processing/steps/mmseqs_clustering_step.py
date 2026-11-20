@@ -18,20 +18,18 @@ class MMseqsClusteringStep(ProcessingStep):
         self.min_identity = min_identity
         self.coverage = coverage
 
-    def execute(self, context: BioProcessingContext) -> BioProcessingContext:
-        context.mmseqs_output_dir.mkdir(parents=True, exist_ok=True)
-
+    def _execute(self, context: BioProcessingContext) -> BioProcessingContext:
         logger.info("Executăm clustering-ul MMseqs2 pentru Gazde...")
         self._cluster_entity(
-            input_faa_dir=context.proteins_hosts_dir,
-            output_prefix=context.mmseqs_output_dir / "hosts_clusters",
+            input_faa_dir=context.base_processing_path / "hosts",
+            output_prefix=self.step_path / "hosts_clusters",
             entity_name="hosts"
         )
 
         logger.info("Executăm clustering-ul MMseqs2 pentru Fagi...")
         self._cluster_entity(
-            input_faa_dir=context.proteins_phages_dir,
-            output_prefix=context.mmseqs_output_dir / "phages_clusters",
+            input_faa_dir=context.base_processing_path / "phages",
+            output_prefix=self.step_path / "phages_clusters",
             entity_name="phages"
         )
 

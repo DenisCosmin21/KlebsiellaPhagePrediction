@@ -18,9 +18,9 @@ class FeatureSelectionStep(ProcessingStep):
         self.variance_threshold = variance_threshold
         self.top_percentile = top_percentile
 
-    def execute(self, context: BioProcessingContext) -> BioProcessingContext:
-        input_path = AppConfig.PROCESSED_DATA_DIR / "binary_feature_matrix.parquet"
-        output_path = AppConfig.PROCESSED_DATA_DIR / "selected_feature_matrix.parquet"
+    def _execute(self, context: BioProcessingContext) -> BioProcessingContext:
+        input_path = context.base_processing_path / "binary_feature_matrix.parquet"
+        output_path = self.step_path / "selected_feature_matrix.parquet"
 
         if not input_path.exists():
             raise FileNotFoundError(f"Nu s-a găsit matricea de trăsături la: {input_path}")

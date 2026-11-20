@@ -12,12 +12,19 @@ from processing.steps.translation_step import ProdigalTranslationStep
 
 class ProcessingPipelineFactory:
     @classmethod
-    def make(cls, pipeline_type: str) -> ProcessingPipeline | None:
-        if pipeline_type == "classification":
-            return ProcessingPipeline(cls.__get_catboost_steps())
-        if pipeline_type == "regression":
-            return ProcessingPipeline(cls.__get_classifier_steps())
-        return None
+    def make(cls, dataset: str) -> ProcessingPipeline | None:
+        steps: list[ProcessingStep] | None = None
+
+        if dataset == "PhageHostLearn":
+            steps = cls.__get_evo2_steps()
+
+        if steps is None:
+            return None
+
+        for index, step in enumerate(steps, start=1):
+            step.set_step_id(index)
+
+        return ProcessingPipeline(steps)
 
     @classmethod
     def __get_catboost_steps(cls) -> list[ProcessingStep]:
@@ -39,4 +46,10 @@ class ProcessingPipelineFactory:
             FeatureMatrixGenerationStep(),
             RegressionFeatureSelectionStep(),
             RegressionTrainingStep()
+        ]
+
+    @classmethod
+    def __get_evo2_steps(cls) -> list[ProcessingStep]:
+        return [
+
         ]

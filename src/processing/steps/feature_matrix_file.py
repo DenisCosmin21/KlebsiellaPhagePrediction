@@ -11,17 +11,13 @@ import subprocess
 logger = logging.getLogger(__name__)
 
 class FeatureMatrixGenerationStep(ProcessingStep):
-    def execute(self, context: BioProcessingContext) -> BioProcessingContext:
-        output_matrix_path = AppConfig.FEATURE_MATRIX_FILE
-        if output_matrix_path.exists():
-            logger.info(f"[SKIP] Matricea de trăsături există deja: {output_matrix_path.name}")
-            context.final_feature_matrix_path = output_matrix_path
-            return context
+    def _execute(self, context: BioProcessingContext) -> BioProcessingContext:
+        output_matrix_path = self.step_path / "binary_feature_matrix.parquet"
 
         logger.info("=== Start Generare Matrice de Trăsături (Agnostic) ===")
 
-        hosts_tsv = context.filtered_clusters_dir / "hosts_filtered_clusters.tsv"
-        phages_tsv = context.filtered_clusters_dir / "phages_filtered_clusters.tsv"
+        hosts_tsv = context.base_processing_path / "hosts_filtered_clusters.tsv"
+        phages_tsv = context.base_processing_path / "phages_filtered_clusters.tsv"
 
         # 1. Creare profile binare din clusterele MMseqs2
         logger.info("Vectorizăm profilele genomice pentru bacterii...")
@@ -80,7 +76,6 @@ class FeatureMatrixGenerationStep(ProcessingStep):
         final_df.to_parquet(output_matrix_path, index=False, compression="snappy")
         logger.info(f"Matricea a fost salvată cu succes la: {output_matrix_path}")
 
-        context.final_feature_matrix_path = output_matrix_path
         return context
 
     def _resolve_id(self, val: str, dynamic_map: dict, valid_set: set) -> str:

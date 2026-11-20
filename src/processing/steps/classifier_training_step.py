@@ -35,10 +35,8 @@ class ModelTrainingStep(ProcessingStep):
         self.learning_rate = learning_rate
         self.depth = depth
 
-    def execute(self, context: BioProcessingContext) -> BioProcessingContext:
-        input_path = AppConfig.PROCESSED_DATA_DIR / "selected_feature_matrix.parquet"
-        reports_dir = AppConfig.REPORTS_DIR
-        reports_dir.mkdir(parents=True, exist_ok=True)
+    def _execute(self, context: BioProcessingContext) -> BioProcessingContext:
+        input_path = context.base_processing_path / "selected_feature_matrix.parquet"
 
         if not input_path.exists():
             raise FileNotFoundError(f"Nu s-a găsit matricea selectată la: {input_path}")
@@ -170,7 +168,7 @@ class ModelTrainingStep(ProcessingStep):
         }
 
         # Salvare raport metrici în format JSON
-        metrics_file = reports_dir / "metrics_summary.json"
+        metrics_file = self.step_path / "metrics_summary.json"
         with open(metrics_file, "w", encoding="utf-8") as f:
             json.dump(summary, f, indent=4)
 
@@ -178,7 +176,7 @@ class ModelTrainingStep(ProcessingStep):
         df_oof = df[existing_meta_cols].copy()
         df_oof["predicted_prob"] = oof_probabilities
         df_oof["predicted_binary"] = oof_predictions
-        df_oof.to_csv(reports_dir / "oof_predictions.csv", index=False)
+        df_oof.to_csv(self.step_path / "oof_predictions.csv", index=False)
 
         # 7. Antrenare model final pe toate datele pentru interpretare biologică (SHAP)
         logger.info("Antrenare model final pe întregul set de date...")
@@ -193,7 +191,7 @@ class ModelTrainingStep(ProcessingStep):
         )
         final_model.fit(X, y, verbose=False)
 
-        model_save_path = reports_dir / "catboost_model.cbm"
+        model_save_path = self.step_path / "catboost_model.cbm"
         final_model.save_model(str(model_save_path))
         logger.info(f"Modelul final salvat la: {model_save_path}")
 
