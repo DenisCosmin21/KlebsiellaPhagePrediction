@@ -10,7 +10,7 @@ class DataPreparePipelineFactory:
         cls,
         dataset: str = "PhageHostLearn",
     ) -> DataPreparePipeline | None:
-        if(pipeline_type == "PhageHostLearn"):
+        if(dataset == "PhageHostLearn"):
             return DataPreparePipeline(cls.get_phage_host_learn_steps())
 
     @classmethod

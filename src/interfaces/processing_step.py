@@ -21,7 +21,10 @@ class ProcessingStep(ABC):
         self.step_path.mkdir(parents=True, exist_ok=True)
 
     def has_content(self) -> bool:
-        return any(self.step_path.iterdir())
+        return any(
+            entry.is_file() and not entry.name.startswith(".") and entry.stat().st_size > 0
+            for entry in self.step_path.rglob("*")
+        )
 
     def execute(self, context: BioProcessingContext) -> BioProcessingContext:
         if self.has_content():
