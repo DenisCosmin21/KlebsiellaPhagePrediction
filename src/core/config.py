@@ -13,7 +13,7 @@ class AppConfig:
     DATASET_DIR: Path = BASE_DIR / "data" / CURRENT_DATASET
     RAW_DATA_DIR: Path = DATASET_DIR / "raw"
     PHAGES_DIR: Path = RAW_DATA_DIR / "phages"
-    HOSTS_DIR: Path = RAW_DATA_DIR / "hosts"
+    HOSTS_DIR: Path = RAW_DATA_DIR / "bacterias"
 
     # --- METADATE ---
     METADATA_DIR: Path = DATASET_DIR / "metadata"
@@ -68,7 +68,7 @@ class AppConfig:
         cls.DATASET_DIR = cls.BASE_DIR / "data" / cls.CURRENT_DATASET
         cls.RAW_DATA_DIR = cls.DATASET_DIR / "raw"
         cls.PHAGES_DIR = cls.RAW_DATA_DIR / "phages"
-        cls.HOSTS_DIR = cls.RAW_DATA_DIR / "hosts"
+        cls.HOSTS_DIR = cls.RAW_DATA_DIR / "bacterias"
 
         cls.METADATA_DIR = cls.DATASET_DIR / "metadata"
         cls.PHAGES_METADATA_FILE = cls.METADATA_DIR / "phages.csv"
