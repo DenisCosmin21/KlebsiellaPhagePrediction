@@ -1,9 +1,18 @@
 import argparse
-
+import os
+import sys
+from pathlib import Path
 from dtos.processing_context import BioProcessingContext
 from factories.data_prepare_pipeline_factory import DataPreparePipelineFactory
 from factories.processing_pipeline_factory import ProcessingPipelineFactory
 from src.core.config import AppConfig
+from dotenv import load_dotenv
+
+load_dotenv()
+
+env_bin = str(Path(sys.executable).parent)
+if env_bin not in os.environ.get("PATH", "").split(os.pathsep):
+    os.environ["PATH"] = f"{env_bin}{os.pathsep}{os.environ.get('PATH', '')}"
 
 def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
