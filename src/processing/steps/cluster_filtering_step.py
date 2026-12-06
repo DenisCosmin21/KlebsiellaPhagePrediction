@@ -1,21 +1,24 @@
 import logging
 import pandas as pd
 from pathlib import Path
-from dtos.processing_context import BioProcessingContext
+from dtos.processing_context import BioProcessingContext, StepTarget
 from interfaces.processing_step import ProcessingStep
 from src.core.config import AppConfig
 
 logger = logging.getLogger(__name__)
 
+
 class ClusterFilteringStep(ProcessingStep):
+    target = StepTarget.BOTH
+
     def __init__(self, min_genomes: int = AppConfig.MIN_GENOME_OCCURRENCE):
         self.min_genomes = min_genomes
 
     def _execute(self, context: BioProcessingContext) -> BioProcessingContext:
-        hosts_in = context.base_processing_path / "hosts_clusters_cluster.tsv"
+        hosts_in = context.last_bacteria_folder / "hosts_clusters_cluster.tsv"
         hosts_out = self.step_path / "hosts_filtered_clusters.tsv"
 
-        phages_in = context.base_processing_path / "phages_clusters_cluster.tsv"
+        phages_in = context.last_phage_folder / "phages_clusters_cluster.tsv"
         phages_out = self.step_path / "phages_filtered_clusters.tsv"
 
         logger.info("=== Start Filtrare Clustere ===")

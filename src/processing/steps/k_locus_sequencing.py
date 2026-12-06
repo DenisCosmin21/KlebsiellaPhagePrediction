@@ -3,7 +3,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from dtos.processing_context import BioProcessingContext
+from dtos.processing_context import BioProcessingContext, StepTarget
 from interfaces.processing_step import ProcessingStep
 
 logger = logging.getLogger(__name__)
@@ -21,6 +21,8 @@ VALID_FASTA_EXTENSIONS = (
 
 
 class KLocusSequencingStep(ProcessingStep):
+    target = StepTarget.BACTERIA
+
     def __init__(self, database: str = "kpsc_k", threads: int = 4):
         super().__init__()
         self.database = database
@@ -30,7 +32,7 @@ class KLocusSequencingStep(ProcessingStep):
         output_loci_dir = self.step_path
         output_tsv = self.step_path / "k_locus_results.tsv"
 
-        hosts_dir = context.raw_hosts_dir
+        hosts_dir = self.get_input_folder(context)
         files = self.group_files_from_folder(hosts_dir)
 
         if not files:

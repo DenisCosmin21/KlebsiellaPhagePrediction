@@ -4,6 +4,17 @@ import gzip
 from pathlib import Path
 import numpy as np
 
+VALID_FASTA_EXTENSIONS = (
+    ".fasta",
+    ".fna",
+    ".fa",
+    ".ffn",
+    ".fasta.gz",
+    ".fna.gz",
+    ".fa.gz",
+    ".ffn.gz",
+)
+
 
 class Evo2ServiceInterface(ABC):
     @abstractmethod
@@ -17,6 +28,7 @@ class Evo2ServiceInterface(ABC):
         total_size = 0
 
         for contig, contig_len in self._iter_contigs(file_path):
+            print("Preluam un contig nou")
             vector = self.process_contig(contig)
             if vector is None:
                 continue
@@ -91,5 +103,5 @@ class Evo2ServiceInterface(ABC):
         output_dir.mkdir(parents=True, exist_ok=True)
 
         for file_path in sorted(input_dir.iterdir()):
-            if file_path.is_file() and file_path.suffix.lower() == ".fna":
+            if file_path.is_file() and file_path.name.lower().endswith(VALID_FASTA_EXTENSIONS):
                 self.process_file(file_path, output_dir)

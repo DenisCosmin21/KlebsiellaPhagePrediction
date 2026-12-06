@@ -3,13 +3,16 @@ import shutil
 import subprocess
 import logging
 from pathlib import Path
-from dtos.processing_context import BioProcessingContext
+from dtos.processing_context import BioProcessingContext, StepTarget
 from interfaces.processing_step import ProcessingStep
 from src.core.config import AppConfig
 
 logger = logging.getLogger(__name__)
 
+
 class MMseqsClusteringStep(ProcessingStep):
+    target = StepTarget.BOTH
+
     def __init__(
         self,
         min_identity: float = AppConfig.MMSEQS_MIN_SEQ_ID,
@@ -21,14 +24,14 @@ class MMseqsClusteringStep(ProcessingStep):
     def _execute(self, context: BioProcessingContext) -> BioProcessingContext:
         logger.info("Executăm clustering-ul MMseqs2 pentru Gazde...")
         self._cluster_entity(
-            input_faa_dir=context.base_processing_path / "hosts",
+            input_faa_dir=context.last_bacteria_folder,
             output_prefix=self.step_path / "hosts_clusters",
             entity_name="hosts"
         )
 
         logger.info("Executăm clustering-ul MMseqs2 pentru Fagi...")
         self._cluster_entity(
-            input_faa_dir=context.base_processing_path / "phages",
+            input_faa_dir=context.last_phage_folder,
             output_prefix=self.step_path / "phages_clusters",
             entity_name="phages"
         )

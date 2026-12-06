@@ -16,8 +16,8 @@ class FeatureMatrixGenerationStep(ProcessingStep):
 
         logger.info("=== Start Generare Matrice de Trăsături (Agnostic) ===")
 
-        hosts_tsv = context.base_processing_path / "hosts_filtered_clusters.tsv"
-        phages_tsv = context.base_processing_path / "phages_filtered_clusters.tsv"
+        hosts_tsv = context.last_bacteria_folder / "hosts_filtered_clusters.tsv"
+        phages_tsv = context.last_phage_folder / "phages_filtered_clusters.tsv"
 
         # 1. Creare profile binare din clusterele MMseqs2
         logger.info("Vectorizăm profilele genomice pentru bacterii...")

@@ -1,11 +1,13 @@
 import subprocess
 import logging
 from pathlib import Path
-from dtos.processing_context import BioProcessingContext
+from dtos.processing_context import BioProcessingContext, StepTarget
 from interfaces.processing_step import ProcessingStep
 
 
 class ProdigalTranslationStep(ProcessingStep):
+    target = StepTarget.BOTH
+
     def _execute(self, context: BioProcessingContext) -> BioProcessingContext:
         hosts_out_dir = self.step_path / "hosts"
         phages_out_dir = self.step_path / "phages"
@@ -13,12 +15,17 @@ class ProdigalTranslationStep(ProcessingStep):
         phages_out_dir.mkdir(parents=True, exist_ok=True)
 
         logging.info("Începem extragerea proteinelor pentru BACTERII (cu Prodigal)...")
-        self._process_bacteria(context.raw_hosts_dir, hosts_out_dir)
+        self._process_bacteria(context.last_bacteria_folder, hosts_out_dir)
 
         logging.info("Începem extragerea proteinelor pentru FAGI (cu Pharokka)...")
-        self._process_phages(context.raw_phages_dir, phages_out_dir)
+        self._process_phages(context.last_phage_folder, phages_out_dir)
 
         return context
+
+    def _update_context_folders(self, context: BioProcessingContext) -> None:
+        context.base_processing_path = self.step_path
+        context.last_bacteria_folder = self.step_path / "hosts"
+        context.last_phage_folder = self.step_path / "phages"
 
     def _process_bacteria(self, input_dir: Path, output_dir: Path):
         for fasta_file in input_dir.glob("*.fasta"):
