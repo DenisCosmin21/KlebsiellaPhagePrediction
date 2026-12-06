@@ -29,13 +29,16 @@ class RemoteEvo2Service(Evo2ServiceInterface):
         response = requests.post(
             url="https://health.api.nvidia.com/v1/biology/arc/evo2-40b/forward",
             headers={
-                "Authorization": os.getenv("EVO_2_API_KEY", "")
+                "Authorization": "Bearer " + os.getenv("EVO_2_API_KEY", "")
             },
             json={
                 "sequence": chunk,
-                "output_layers": ['decoder.layers.28.mlp']
+                "output_layers": ['blocks.28.mlp']
             }
         )
+
+        if not response.ok:
+            print(f"Eroare HTTP {response.status_code}: {response.text}")
 
         response.raise_for_status()
 
@@ -43,6 +46,8 @@ class RemoteEvo2Service(Evo2ServiceInterface):
 
         with np.load(io.BytesIO(raw_bytes)) as npz:
             arr = next(iter(npz.values()))
+
+        print("Am finalizat de preluat datele de pe endpoint")
 
         return np.squeeze(arr, axis=0)
 
