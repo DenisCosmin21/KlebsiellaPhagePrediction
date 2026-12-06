@@ -10,6 +10,7 @@ from processing.steps.k_locus_filtering_step import KLocusFilteringStep
 from processing.steps.k_locus_sequencing import KLocusSequencingStep
 from processing.steps.l2_normalization_step import L2NormalizationStep
 from processing.steps.mmseqs_clustering_step import MMseqsClusteringStep
+from processing.steps.pca_step import PCAStep
 from processing.steps.regresion_feature_selection_step import RegressionFeatureSelectionStep
 from processing.steps.regresion_training_step import RegressionTrainingStep
 from processing.steps.translation_step import ProdigalTranslationStep
@@ -61,4 +62,5 @@ class ProcessingPipelineFactory:
             Evo2EmbeddingStep(target=StepTarget.BACTERIA),
             Evo2EmbeddingStep(target=StepTarget.PHAGE),
             L2NormalizationStep(),
+            PCAStep(),
         ]
