@@ -1,5 +1,7 @@
 """Merge pipeline package for unifying prepared multi-source phage-host datasets."""
 
+from .entity_mapper import EntityResolver, build_entity_mapping, save_entities
+from .registry import SequenceRegistry
 from .schemas import (
     ENTITIES_COLUMNS,
     ENTITIES_REQUIRED_COLUMNS,
@@ -33,11 +35,15 @@ __all__ = [
     "SEQUENCES_COLUMNS",
     "SEQUENCES_REQUIRED_COLUMNS",
     "VALID_ENTITY_TYPES",
+    "EntityResolver",
     "NormalizedFastaInfo",
     "PreparedSourceData",
+    "SequenceRegistry",
+    "build_entity_mapping",
     "compute_fasta_hash",
     "iter_normalized_contigs",
     "load_prepared_source",
+    "save_entities",
     "to_portable_path",
     "validate_prepared_entities",
     "validate_prepared_interactions",

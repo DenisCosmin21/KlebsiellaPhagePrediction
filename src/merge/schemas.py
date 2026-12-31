@@ -29,7 +29,14 @@ PREPARED_INTERACTIONS_COLUMNS = (
 VALID_ENTITY_TYPES = frozenset({"host", "phage"})
 
 SEQUENCES_REQUIRED_COLUMNS = ("sequence_id", "sequence_hash", "path")
-SEQUENCES_COLUMNS = ("sequence_id", "sequence_hash", "path", "contig_count", "length")
+SEQUENCES_COLUMNS = (
+    "sequence_id",
+    "sequence_hash",
+    "path",
+    "entity_type",
+    "contig_count",
+    "length",
+)
 
 ENTITIES_REQUIRED_COLUMNS = ("name", "sequence_id", "experiment", "path")
 ENTITIES_COLUMNS = ("name", "sequence_id", "experiment", "path", "entity_type")
